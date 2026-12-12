@@ -420,7 +420,11 @@
       punkte: state.score + " von " + QUIZ.length,
       rang: tier.title,
       wunschgrenze: tier.cap
-    }).catch(function () { /* Ergebnis-Mail ist ein Bonus, der Wunsch wird separat gesendet */ });
+    }).then(function () {
+      $("sent").textContent = "Ergebnis übermittelt.";
+    }).catch(function (e) {
+      $("sent").textContent = "Ergebnis nicht übermittelt: " + (e && e.message ? e.message : "unbekannter Fehler");
+    });
   }
 
   function compose() {
@@ -439,10 +443,10 @@
     }).then(function () {
       $("sent").textContent = "Gesendet. Danke, " + state.name + "!";
       $("wish").disabled = true;
-    }).catch(function () {
+    }).catch(function (e) {
       btn.disabled = false;
       $("sent").textContent = "";
-      $("wish-hint").textContent = "Das Senden hat nicht geklappt. Bitte versuch es gleich noch einmal.";
+      $("wish-hint").textContent = "Das Senden hat nicht geklappt (" + (e && e.message ? e.message : "unbekannter Fehler") + "). Bitte versuch es gleich noch einmal.";
     });
   }
 
