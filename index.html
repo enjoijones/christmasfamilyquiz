@@ -214,12 +214,8 @@
   <section id="s-start" class="screen stack">
     <p class="kicker">Familien-Weihnachtsquiz 2026</p>
     <h1>Wie gut kennst du mich?</h1>
-    <p class="lead">Acht Fragen über mich, jeweils vier Antworten, nur eine stimmt. Je mehr Punkte du sammelst, desto größer darf dein Geschenkwunsch ausfallen.</p>
-    <ul class="rules">
-      <li><b>7–8 Punkte</b><span>Wunsch frei, bis 50 €.</span></li>
-      <li><b>4–6 Punkte</b><span>Ein ordentlicher Wunsch, bis 25 €.</span></li>
-      <li><b>0–3 Punkte</b><span>Du darfst was sagen. Ich entscheide.</span></li>
-    </ul>
+    <p class="lead"><span id="intro-count"></span> Fragen über mich, nur eine Antwort pro Frage stimmt. Je mehr Punkte du sammelst, desto größer darf dein Geschenkwunsch ausfallen.</p>
+    <ul class="rules" id="rules"></ul>
     <div class="field">
       <label for="name">Wer spielt?</label>
       <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="Dein Name">
@@ -241,7 +237,7 @@
 
   <section id="s-r" class="screen stack" hidden>
     <p class="kicker" id="r-name"></p>
-    <div class="score"><span id="r-score"></span><small> / 8</small></div>
+    <div class="score"><span id="r-score"></span><small id="r-total"></small></div>
     <div class="tier">
       <h2 id="r-title"></h2>
       <p id="r-text" class="lead"></p>
@@ -268,6 +264,9 @@
     { q: "Was ist mein Lieblingsplätzchen?",
       a: ["Vanillekipferl", "Zimtsterne", "Spritzgebäck", "Der Teig, bevor er im Ofen war"], right: 3,
       yes: "Richtig. Rohe Teigesser erkennen sich.", no: "Falsch. Der Teig war schneller weg als das Blech." },
+    { q: "Welches ist mein Lieblingstier?",
+      a: ["Katze", "Hund", "Affe", "Südamerikanischer Schwalbenschwanz", "Krokodil"], right: 2,
+      yes: "Richtig. Der Affe, ganz klar.", no: "Falsch. Es ist der Affe, und der Schwalbenschwanz ist trotzdem knapp dahinter." },
     { q: "Wie oft habe ich dieses Jahr gesagt: „Wir schenken uns nichts“?",
       a: ["Nie", "Einmal", "Mehrmals, und es stimmte nie", "Ich habe es nur gedacht"], right: 2,
       yes: "Genau. Und trotzdem liegt was unterm Baum.", no: "Leider nein. Diese Aussage ist mein jährlicher Klassiker." },
@@ -292,13 +291,13 @@
   ];
 
   var TIERS = [
-    { min: 7, title: "Lieblingsmensch",
+    { frac: 0.85, rule: "Wunsch frei, bis 50 €.", title: "Lieblingsmensch",
       text: "Du kennst mich besser als mein Kalender. Respekt.",
       budget: "Wunsch frei, bis 50 €", cap: "bis 50 €" },
-    { min: 4, title: "Solide Verwandtschaft",
+    { frac: 0.5, rule: "Ein ordentlicher Wunsch, bis 25 €.", title: "Solide Verwandtschaft",
       text: "Das reicht für einen ordentlichen Wunsch, aber nicht für die große Bühne.",
       budget: "Ein Wunsch, bis 25 €", cap: "bis 25 €" },
-    { min: 0, title: "Entfernte Bekanntschaft",
+    { frac: 0, rule: "Du darfst was sagen. Ich entscheide.", title: "Entfernte Bekanntschaft",
       text: "Wir sollten mehr Zeit miteinander verbringen. Du darfst trotzdem einen Wunsch äußern. Die Entscheidung liegt bei mir.",
       budget: "Gnadenwunsch, ich entscheide, bis 5 €", cap: "bis 5 €, ich entscheide" }
   ];
@@ -320,9 +319,27 @@
     });
   }
 
+  // Mindestpunktzahl je Rang aus dem Anteil an allen Fragen berechnen
+  TIERS.forEach(function (t) { t.min = t.frac === 0 ? 0 : Math.ceil(t.frac * QUIZ.length - 1e-9); });
+
   var $ = function (id) { return document.getElementById(id); };
   var state = { name: "", i: 0, score: 0, locked: false, tier: null };
-  var LETTERS = ["A", "B", "C", "D"];
+  var LETTERS = ["A", "B", "C", "D", "E"];
+
+  (function () {
+    $("intro-count").textContent = QUIZ.length;
+    var ul = $("rules");
+    TIERS.forEach(function (t, i) {
+      var hi = i === 0 ? QUIZ.length : TIERS[i - 1].min - 1;
+      var li = document.createElement("li");
+      var b = document.createElement("b");
+      b.textContent = (t.min === hi ? t.min : t.min + "–" + hi) + " Punkte";
+      var sp = document.createElement("span");
+      sp.textContent = t.rule;
+      li.appendChild(b); li.appendChild(sp);
+      ul.appendChild(li);
+    });
+  })();
 
   function show(id) {
     ["s-start", "s-q", "s-r"].forEach(function (s) { $(s).hidden = (s !== id); });
@@ -350,6 +367,7 @@
 
     var bar = $("progress");
     bar.textContent = "";
+    bar.style.gridTemplateColumns = "repeat(" + QUIZ.length + ", 1fr)";
     QUIZ.forEach(function (_, n) {
       var s = document.createElement("span");
       s.className = n < state.i ? "done" : (n === state.i ? "now" : "");
@@ -406,6 +424,7 @@
     state.tier = tier;
     $("r-name").textContent = state.name + ", dein Ergebnis";
     $("r-score").textContent = state.score;
+    $("r-total").textContent = " / " + QUIZ.length;
     $("r-title").textContent = tier.title;
     $("r-text").textContent = tier.text;
     $("r-budget").textContent = tier.budget;

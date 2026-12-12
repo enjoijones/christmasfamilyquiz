@@ -1,18 +1,18 @@
 # Weihnachtsquiz: Wie gut kennst du mich?
 
-Ein kleines Weihnachtsquiz für die Familie. Acht Multiple-Choice-Fragen über den Gastgeber, am Ende gibt es Punkte und einen Rang. Je mehr Punkte, desto größer darf der Geschenkwunsch sein.
+Ein kleines Weihnachtsquiz für die Familie. Multiple-Choice-Fragen über den Gastgeber, am Ende gibt es Punkte und einen Rang. Je mehr Punkte, desto größer darf der Geschenkwunsch sein.
 
 ## So funktioniert es
 
 1. Die Spielerin oder der Spieler trägt den Namen ein und startet das Quiz.
-2. Bei jeder Frage gibt es vier Antworten. Nach dem Antippen sieht man sofort, ob es richtig war, mit einem Kommentar dazu.
+2. Bei jeder Frage gibt es mehrere Antworten, bis zu fünf. Nach dem Antippen sieht man sofort, ob es richtig war, mit einem Kommentar dazu.
 3. Am Ende zeigt die Seite Punktestand und Rang:
 
    | Punkte | Rang | Wunsch |
    |---|---|---|
-   | 7–8 | Lieblingsmensch | frei, bis 50 € |
-   | 4–6 | Solide Verwandtschaft | bis 25 € |
-   | 0–3 | Entfernte Bekanntschaft | bis 5 €, der Gastgeber entscheidet |
+   | ab 85 % | Lieblingsmensch | frei, bis 50 € |
+   | ab 50 % | Solide Verwandtschaft | bis 25 € |
+   | darunter | Entfernte Bekanntschaft | bis 5 €, der Gastgeber entscheidet |
 
 4. Die Seite schickt das Ergebnis (Name, Punkte, Rang) automatisch an den Gastgeber. Danach schreibt die Spielerin oder der Spieler den Wunsch auf und tippt auf **Wunsch abschicken**. Der Gastgeber bekommt jeweils eine E-Mail. Die Familie sieht die Einsendungen anderer nicht.
 
@@ -27,9 +27,8 @@ Ein kleines Weihnachtsquiz für die Familie. Acht Multiple-Choice-Fragen über d
 
 Alles steht oben im `<script>`-Block von `index.html`:
 
-- `QUIZ` enthält die Fragen. Jede Frage hat den Text `q`, vier Antworten in `a`, die Nummer der richtigen Antwort in `right` (0 ist die erste) und zwei Kommentare, `yes` und `no`.
-- `TIERS` enthält die Ränge, die Mindestpunktzahl und die Wunschgrenzen.
-- Die Anzahl der Fragen ist frei wählbar. Der Fortschrittsbalken ist aber auf acht Segmente ausgelegt, bei einer anderen Anzahl muss in der CSS-Regel `.progress` die Spaltenzahl angepasst werden. Außerdem steht „/ 8“ fest im Ergebnisbereich.
+- `QUIZ` enthält die Fragen. Jede Frage hat den Text `q`, bis zu fünf Antworten in `a`, die Nummer der richtigen Antwort in `right` (0 ist die erste) und zwei Kommentare, `yes` und `no`.
+- `TIERS` enthält die Ränge, die Grenze als Anteil richtiger Antworten (`frac`) und die Wunschgrenzen.
 
 ## Veröffentlichen mit GitHub Pages
 
