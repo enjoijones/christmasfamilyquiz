@@ -14,12 +14,13 @@ Ein kleines Weihnachtsquiz für die Familie. Acht Multiple-Choice-Fragen über d
    | 4–6 | Solide Verwandtschaft | bis 25 € |
    | 0–3 | Entfernte Bekanntschaft | bis 5 €, der Gastgeber entscheidet |
 
-4. Die Spielerin oder der Spieler schreibt den Wunsch auf. Die Seite baut daraus eine fertige Nachricht mit Name, Punkten und Wunsch, die man kopiert und an den Gastgeber schickt.
+4. Die Seite schickt das Ergebnis (Name, Punkte, Rang) automatisch an den Gastgeber. Danach schreibt die Spielerin oder der Spieler den Wunsch auf und tippt auf **Wunsch abschicken**. Der Gastgeber bekommt jeweils eine E-Mail. Die Familie sieht die Einsendungen anderer nicht.
 
 ## Technik
 
 - Eine einzige Datei: `index.html`, ohne Build-Schritt und ohne Abhängigkeiten außer den Schriften von Google Fonts.
-- Es wird nichts gespeichert und nichts an einen Server geschickt. Die Wünsche kommen nur über die kopierte Nachricht an.
+- Die Seite selbst speichert nichts. Ergebnisse und Wünsche gehen über [Web3Forms](https://web3forms.com) per E-Mail an den Gastgeber und sind dort im Dashboard abrufbar.
+- Der Web3Forms-Zugangsschlüssel (`WEB3FORMS_KEY` im Skript) steht im Seitencode. Das ist so vorgesehen, er erlaubt nur das Einsenden und nicht das Lesen. Wer ihn kennt, könnte allerdings Spam schicken.
 - Hell- und Dunkelmodus folgen den Geräteeinstellungen, der Schnee im Hintergrund ist bei reduzierter Bewegung aus.
 
 ## Fragen und Wunschgrenzen ändern

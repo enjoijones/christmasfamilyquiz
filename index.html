@@ -252,14 +252,9 @@
       <textarea id="wish" maxlength="300" placeholder="Zum Beispiel: ein Buch, ein Gutschein, ein Abend Raclette bei mir"></textarea>
       <p class="hint" id="wish-hint" role="status"></p>
     </div>
-    <button class="btn" id="btn-compose" type="button">Wunsch zusammenstellen</button>
-    <div class="outbox" id="outbox" hidden>
-      <label for="msg">Diese Nachricht schickst du mir jetzt</label>
-      <textarea id="msg" readonly></textarea>
-      <div class="row">
-        <button class="btn" id="btn-copy" type="button">Nachricht kopieren</button>
-        <span class="copied" id="copied" role="status"></span>
-      </div>
+    <div class="row">
+      <button class="btn" id="btn-compose" type="button">Wunsch abschicken</button>
+      <span class="copied" id="sent" role="status"></span>
     </div>
     <button class="btn quiet" id="btn-again" type="button">Nochmal spielen</button>
   </section>
@@ -307,6 +302,23 @@
       text: "Wir sollten mehr Zeit miteinander verbringen. Du darfst trotzdem einen Wunsch äußern. Die Entscheidung liegt bei mir.",
       budget: "Gnadenwunsch, ich entscheide, bis 5 €", cap: "bis 5 €, ich entscheide" }
   ];
+
+  // Web3Forms nimmt die Ergebnisse entgegen und schickt sie per Mail an den Gastgeber.
+  // Der Zugangsschlüssel darf öffentlich sein: Er erlaubt nur das Einsenden, nicht das Lesen.
+  var WEB3FORMS_KEY = "6fcc35bf-0f64-4454-9d4d-fc861fcdea7e";
+
+  function submitToWeb3Forms(subject, fields) {
+    var body = { access_key: WEB3FORMS_KEY, subject: subject, from_name: "Weihnachtsquiz" };
+    Object.keys(fields).forEach(function (k) { body[k] = fields[k]; });
+    return fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.success) throw new Error(j.message || "Senden fehlgeschlagen");
+      return j;
+    });
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   var state = { name: "", i: 0, score: 0, locked: false, tier: null };
@@ -398,40 +410,46 @@
     $("r-text").textContent = tier.text;
     $("r-budget").textContent = tier.budget;
     $("wish").value = "";
+    $("wish").disabled = false;
     $("wish-hint").textContent = "";
-    $("outbox").hidden = true;
-    $("copied").textContent = "";
+    $("sent").textContent = "";
+    $("btn-compose").disabled = false;
     show("s-r");
+    submitToWeb3Forms("Quiz-Ergebnis: " + state.name + " (" + state.score + "/" + QUIZ.length + ")", {
+      name: state.name,
+      punkte: state.score + " von " + QUIZ.length,
+      rang: tier.title,
+      wunschgrenze: tier.cap
+    }).catch(function () { /* Ergebnis-Mail ist ein Bonus, der Wunsch wird separat gesendet */ });
   }
 
   function compose() {
     var wish = $("wish").value.trim();
     if (!wish) { $("wish-hint").textContent = "Schreib erst deinen Wunsch auf."; $("wish").focus(); return; }
     $("wish-hint").textContent = "";
-    var msg = "Hallo! Ich bin " + state.name + " und habe beim Weihnachtsquiz " + state.score + " von " +
-      QUIZ.length + " Punkten geholt (" + state.tier.title + ").\nMein Geschenkwunsch (" + state.tier.cap + "): " + wish;
-    $("msg").value = msg;
-    $("outbox").hidden = false;
-    $("btn-copy").focus();
-  }
-
-  function copy() {
-    var area = $("msg");
-    var done = function () { $("copied").textContent = "Kopiert. Jetzt in den Familienchat oder an mich schicken."; };
-    var fallback = function () {
-      area.focus(); area.select();
-      $("copied").textContent = "Text ist markiert. Bitte selbst kopieren.";
-    };
-    try {
-      navigator.clipboard.writeText(area.value).then(done, fallback);
-    } catch (e) { fallback(); }
+    var btn = $("btn-compose");
+    btn.disabled = true;
+    $("sent").textContent = "Wird gesendet …";
+    submitToWeb3Forms("Geschenkwunsch von " + state.name + " (" + state.score + "/" + QUIZ.length + ")", {
+      name: state.name,
+      punkte: state.score + " von " + QUIZ.length,
+      rang: state.tier.title,
+      wunschgrenze: state.tier.cap,
+      wunsch: wish
+    }).then(function () {
+      $("sent").textContent = "Gesendet. Danke, " + state.name + "!";
+      $("wish").disabled = true;
+    }).catch(function () {
+      btn.disabled = false;
+      $("sent").textContent = "";
+      $("wish-hint").textContent = "Das Senden hat nicht geklappt. Bitte versuch es gleich noch einmal.";
+    });
   }
 
   $("btn-start").addEventListener("click", start);
   $("name").addEventListener("keydown", function (e) { if (e.key === "Enter") start(); });
   $("btn-next").addEventListener("click", next);
   $("btn-compose").addEventListener("click", compose);
-  $("btn-copy").addEventListener("click", copy);
   $("btn-again").addEventListener("click", function () { show("s-start"); $("name").focus(); });
 
   // Schnee im Hintergrund, aus bei reduzierter Bewegung
