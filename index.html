@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style>
+<title>Wie gut kennst du mich</title>
+<meta name="claude:search" content="Humorvolles Weihnachtsquiz auf Deutsch mit Multiple-Choice-Fragen über den Gastgeber. Am Ende gibt es Punkte und einen Rang, der bestimmt, wie groß der Geschenkwunsch sein darf. Der Wunsch lässt sich als fertige Nachricht kopieren. Familienspiel, Weihnachtsquiz, Wichtel-Spaß.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+  /* Layout: eine schmale Spalte, ein Bildschirm pro Schritt (Start, Frage, Ergebnis). Schnee nur im Hintergrund. */
+  :root {
+    --bg: #eef3f0;
+    --surface: #ffffff;
+    --fg: #14261f;
+    --muted: #55695f;
+    --line: #cddad3;
+    --spruce: #1f5a43;
+    --berry: #b3253f;
+    --good: #1f7a4d;
+    --good-bg: #dff3e7;
+    --bad: #a3293c;
+    --bad-bg: #fbe3e7;
+    --snow: 255, 255, 255;
+    --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+    --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1b16;
+      --surface: #16281f;
+      --fg: #e8f1ec;
+      --muted: #9db3a8;
+      --line: #2a443a;
+      --spruce: #6fc79c;
+      --berry: #f0768c;
+      --good: #7fd6a4;
+      --good-bg: #17392a;
+      --bad: #f0899a;
+      --bad-bg: #3d1b24;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1b16;
+    --surface: #16281f;
+    --fg: #e8f1ec;
+    --muted: #9db3a8;
+    --line: #2a443a;
+    --spruce: #6fc79c;
+    --berry: #f0768c;
+    --good: #7fd6a4;
+    --good-bg: #17392a;
+    --bad: #f0899a;
+    --bad-bg: #3d1b24;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 40rem;
+    margin: 0 auto;
+    padding-block: 28px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2.4rem, 9vw, 3.6rem); }
+  h2 { font-size: clamp(1.5rem, 5.5vw, 2rem); }
+  p { margin: 0; }
+  .kicker {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--berry);
+  }
+  .lead { color: var(--muted); max-width: 34rem; }
+  .stack { display: flex; flex-direction: column; gap: 20px; }
+
+  .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .rules li {
+    display: grid;
+    grid-template-columns: 5.2rem 1fr;
+    gap: 12px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .rules b { font-family: var(--font-display); font-size: 1.05rem; color: var(--spruce); font-variant-numeric: tabular-nums; }
+
+  label { font-weight: 700; font-size: 0.95rem; }
+  input[type="text"], textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--fg);
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  textarea { min-height: 6.5rem; resize: vertical; }
+  input[type="text"]:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid var(--berry);
+    outline-offset: 2px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .hint { font-size: 0.9rem; color: var(--bad); min-height: 1.3em; }
+
+  .btn {
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    border: 0;
+    border-radius: 10px;
+    padding: 14px 22px;
+    background: var(--berry);
+    color: #fff;
+    align-self: flex-start;
+  }
+  :root[data-theme="dark"] .btn { color: #1b0b10; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn { color: #1b0b10; } }
+  .btn:hover { filter: brightness(1.06); }
+  .btn.quiet { background: transparent; color: var(--fg); border: 2px solid var(--line); }
+
+  .progress { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+  .progress span { height: 6px; border-radius: 3px; background: var(--line); }
+  .progress span.done { background: var(--spruce); }
+  .progress span.now { background: var(--berry); }
+  .count { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; justify-content: space-between; }
+
+  .options { display: grid; gap: 10px; }
+  .opt {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 12px;
+    align-items: center;
+    text-align: left;
+    font: inherit;
+    color: var(--fg);
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--spruce); }
+  .opt .letter {
+    font-family: var(--font-display);
+    font-weight: 800;
+    width: 2rem; height: 2rem;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--spruce);
+  }
+  .opt:disabled { cursor: default; }
+  .opt.right { border-color: var(--good); background: var(--good-bg); }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+  .opt.dim { opacity: 0.55; }
+
+  .feedback { padding: 14px 16px; border-radius: 10px; font-weight: 500; }
+  .feedback.ok { background: var(--good-bg); color: var(--good); }
+  .feedback.no { background: var(--bad-bg); color: var(--bad); }
+
+  .score {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(4rem, 18vw, 6.5rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--spruce);
+  }
+  .score small { font-size: 0.35em; color: var(--muted); font-weight: 700; }
+  .tier { border-top: 2px solid var(--fg); padding-top: 16px; display: grid; gap: 6px; }
+  .budget { font-weight: 700; color: var(--berry); }
+  .outbox { display: grid; gap: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .copied { font-size: 0.9rem; color: var(--good); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .screen { animation: rise 0.35s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  }
+</style>
+
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main class="wrap">
+
+  <section id="s-start" class="screen stack">
+    <p class="kicker">Familien-Weihnachtsquiz 2026</p>
+    <h1>Wie gut kennst du mich?</h1>
+    <p class="lead">Acht Fragen über mich, jeweils vier Antworten, nur eine stimmt. Je mehr Punkte du sammelst, desto größer darf dein Geschenkwunsch ausfallen.</p>
+    <ul class="rules">
+      <li><b>7–8 Punkte</b><span>Wunsch frei, bis 50 €.</span></li>
+      <li><b>4–6 Punkte</b><span>Ein ordentlicher Wunsch, bis 25 €.</span></li>
+      <li><b>0–3 Punkte</b><span>Du darfst was sagen. Ich entscheide.</span></li>
+    </ul>
+    <div class="field">
+      <label for="name">Wer spielt?</label>
+      <input id="name" type="text" autocomplete="given-name" maxlength="40" placeholder="Dein Name">
+      <p class="hint" id="name-hint" role="status"></p>
+    </div>
+    <button class="btn" id="btn-start" type="button">Quiz starten</button>
+  </section>
+
+  <section id="s-q" class="screen stack" hidden>
+    <div class="stack" style="gap:8px">
+      <div class="progress" id="progress" aria-hidden="true"></div>
+      <div class="count"><span id="count"></span><span id="live-score"></span></div>
+    </div>
+    <h2 id="question"></h2>
+    <div class="options" id="options"></div>
+    <div id="feedback" role="status" aria-live="polite"></div>
+    <button class="btn" id="btn-next" type="button" hidden>Weiter</button>
+  </section>
+
+  <section id="s-r" class="screen stack" hidden>
+    <p class="kicker" id="r-name"></p>
+    <div class="score"><span id="r-score"></span><small> / 8</small></div>
+    <div class="tier">
+      <h2 id="r-title"></h2>
+      <p id="r-text" class="lead"></p>
+      <p class="budget" id="r-budget"></p>
+    </div>
+    <div class="field">
+      <label for="wish">Was wünschst du dir von mir?</label>
+      <textarea id="wish" maxlength="300" placeholder="Zum Beispiel: ein Buch, ein Gutschein, ein Abend Raclette bei mir"></textarea>
+      <p class="hint" id="wish-hint" role="status"></p>
+    </div>
+    <button class="btn" id="btn-compose" type="button">Wunsch zusammenstellen</button>
+    <div class="outbox" id="outbox" hidden>
+      <label for="msg">Diese Nachricht schickst du mir jetzt</label>
+      <textarea id="msg" readonly></textarea>
+      <div class="row">
+        <button class="btn" id="btn-copy" type="button">Nachricht kopieren</button>
+        <span class="copied" id="copied" role="status"></span>
+      </div>
+    </div>
+    <button class="btn quiet" id="btn-again" type="button">Nochmal spielen</button>
+  </section>
+
+</main>
+
+<script>
+  // Beispielfragen. Die markierte Antwort (right) ist hier nur ein Platzhalter und muss
+  // durch die echten Fakten über den Gastgeber ersetzt werden.
+  var QUIZ = [
+    { q: "Was ist mein Lieblingsplätzchen?",
+      a: ["Vanillekipferl", "Zimtsterne", "Spritzgebäck", "Der Teig, bevor er im Ofen war"], right: 3,
+      yes: "Richtig. Rohe Teigesser erkennen sich.", no: "Falsch. Der Teig war schneller weg als das Blech." },
+    { q: "Wie oft habe ich dieses Jahr gesagt: „Wir schenken uns nichts“?",
+      a: ["Nie", "Einmal", "Mehrmals, und es stimmte nie", "Ich habe es nur gedacht"], right: 2,
+      yes: "Genau. Und trotzdem liegt was unterm Baum.", no: "Leider nein. Diese Aussage ist mein jährlicher Klassiker." },
+    { q: "Was mache ich am 24. Dezember um 17 Uhr?",
+      a: ["Ich gehe in die Kirche", "Ich rühre den Kartoffelsalat um", "Ich repariere die Lichterkette", "Ich schlafe auf dem Sofa"], right: 2,
+      yes: "Stimmt. Die eine Lampe geht immer nicht.", no: "Nein. Die Lichterkette hat wieder gewonnen." },
+    { q: "Welches Weihnachtslied höre ich schon ab November heimlich?",
+      a: ["Last Christmas", "Stille Nacht", "Kling, Glöckchen", "Das Lied aus Kevin allein zu Haus"], right: 0,
+      yes: "Ja. Ich gebe es nicht zu, aber es stimmt.", no: "Falsch. Meine Playlist weiß mehr als du." },
+    { q: "Wie lange brauche ich, um ein Geschenk einzupacken?",
+      a: ["2 Minuten", "10 Minuten", "Eine Stunde und ein Klebeband-Drama", "Ich nehme eine Tüte"], right: 3,
+      yes: "Richtig. Die Tüte ist ein vollwertiges Verpackungskonzept.", no: "Nein. Ich bin Tütenmensch." },
+    { q: "Was ist mein größtes Weihnachtstalent?",
+      a: ["Den Baum schmücken", "Plätzchen essen", "Spiele gewinnen", "Beim Abwasch plötzlich verschwinden"], right: 3,
+      yes: "Stimmt. Ich war gerade noch da.", no: "Falsch. Beim Abwasch bin ich unsichtbar." },
+    { q: "Wie viele Lebkuchen sind zu viele?",
+      a: ["Vier", "Acht", "Zwölf", "Die Frage ergibt keinen Sinn"], right: 3,
+      yes: "Genau. Eine Frage ohne Antwort.", no: "Nein. Es gibt kein „zu viele“." },
+    { q: "Was wünsche ich mir selbst am meisten zu Weihnachten?",
+      a: ["Ein neues Buch", "Ausschlafen", "Dass niemand die Spielregeln diskutiert", "Alles davon"], right: 3,
+      yes: "Richtig. Alles davon, bitte.", no: "Fast. Die richtige Antwort ist: alles davon." }
+  ];
+
+  var TIERS = [
+    { min: 7, title: "Lieblingsmensch",
+      text: "Du kennst mich besser als mein Kalender. Respekt.",
+      budget: "Wunsch frei, bis 50 €", cap: "bis 50 €" },
+    { min: 4, title: "Solide Verwandtschaft",
+      text: "Das reicht für einen ordentlichen Wunsch, aber nicht für die große Bühne.",
+      budget: "Ein Wunsch, bis 25 €", cap: "bis 25 €" },
+    { min: 0, title: "Entfernte Bekanntschaft",
+      text: "Wir sollten mehr Zeit miteinander verbringen. Du darfst trotzdem einen Wunsch äußern. Die Entscheidung liegt bei mir.",
+      budget: "Gnadenwunsch, ich entscheide, bis 5 €", cap: "bis 5 €, ich entscheide" }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { name: "", i: 0, score: 0, locked: false, tier: null };
+  var LETTERS = ["A", "B", "C", "D"];
+
+  function show(id) {
+    ["s-start", "s-q", "s-r"].forEach(function (s) { $(s).hidden = (s !== id); });
+    window.scrollTo(0, 0);
+  }
+
+  function start() {
+    var name = $("name").value.trim();
+    if (!name) { $("name-hint").textContent = "Bitte trag deinen Namen ein."; $("name").focus(); return; }
+    $("name-hint").textContent = "";
+    state.name = name; state.i = 0; state.score = 0; state.locked = false;
+    show("s-q");
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    var q = QUIZ[state.i];
+    state.locked = false;
+    $("question").textContent = q.q;
+    $("count").textContent = "Frage " + (state.i + 1) + " von " + QUIZ.length;
+    $("live-score").textContent = state.score + " Punkte";
+    $("feedback").textContent = "";
+    $("feedback").className = "";
+    $("btn-next").hidden = true;
+
+    var bar = $("progress");
+    bar.textContent = "";
+    QUIZ.forEach(function (_, n) {
+      var s = document.createElement("span");
+      s.className = n < state.i ? "done" : (n === state.i ? "now" : "");
+      bar.appendChild(s);
+    });
+
+    var box = $("options");
+    box.textContent = "";
+    q.a.forEach(function (text, k) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      var l = document.createElement("span");
+      l.className = "letter";
+      l.textContent = LETTERS[k];
+      var t = document.createElement("span");
+      t.textContent = text;
+      b.appendChild(l); b.appendChild(t);
+      b.addEventListener("click", function () { pick(k); });
+      box.appendChild(b);
+    });
+  }
+
+  function pick(k) {
+    if (state.locked) return;
+    state.locked = true;
+    var q = QUIZ[state.i];
+    var ok = (k === q.right);
+    if (ok) state.score++;
+    var opts = $("options").children;
+    for (var n = 0; n < opts.length; n++) {
+      opts[n].disabled = true;
+      if (n === q.right) opts[n].classList.add("right");
+      else if (n === k) opts[n].classList.add("wrong");
+      else opts[n].classList.add("dim");
+    }
+    var fb = $("feedback");
+    fb.textContent = ok ? q.yes : q.no;
+    fb.className = "feedback " + (ok ? "ok" : "no");
+    $("live-score").textContent = state.score + " Punkte";
+    var next = $("btn-next");
+    next.textContent = state.i === QUIZ.length - 1 ? "Ergebnis ansehen" : "Nächste Frage";
+    next.hidden = false;
+    next.focus();
+  }
+
+  function next() {
+    if (state.i < QUIZ.length - 1) { state.i++; renderQuestion(); }
+    else result();
+  }
+
+  function result() {
+    var tier = TIERS.find(function (t) { return state.score >= t.min; });
+    state.tier = tier;
+    $("r-name").textContent = state.name + ", dein Ergebnis";
+    $("r-score").textContent = state.score;
+    $("r-title").textContent = tier.title;
+    $("r-text").textContent = tier.text;
+    $("r-budget").textContent = tier.budget;
+    $("wish").value = "";
+    $("wish-hint").textContent = "";
+    $("outbox").hidden = true;
+    $("copied").textContent = "";
+    show("s-r");
+  }
+
+  function compose() {
+    var wish = $("wish").value.trim();
+    if (!wish) { $("wish-hint").textContent = "Schreib erst deinen Wunsch auf."; $("wish").focus(); return; }
+    $("wish-hint").textContent = "";
+    var msg = "Hallo! Ich bin " + state.name + " und habe beim Weihnachtsquiz " + state.score + " von " +
+      QUIZ.length + " Punkten geholt (" + state.tier.title + ").\nMein Geschenkwunsch (" + state.tier.cap + "): " + wish;
+    $("msg").value = msg;
+    $("outbox").hidden = false;
+    $("btn-copy").focus();
+  }
+
+  function copy() {
+    var area = $("msg");
+    var done = function () { $("copied").textContent = "Kopiert. Jetzt in den Familienchat oder an mich schicken."; };
+    var fallback = function () {
+      area.focus(); area.select();
+      $("copied").textContent = "Text ist markiert. Bitte selbst kopieren.";
+    };
+    try {
+      navigator.clipboard.writeText(area.value).then(done, fallback);
+    } catch (e) { fallback(); }
+  }
+
+  $("btn-start").addEventListener("click", start);
+  $("name").addEventListener("keydown", function (e) { if (e.key === "Enter") start(); });
+  $("btn-next").addEventListener("click", next);
+  $("btn-compose").addEventListener("click", compose);
+  $("btn-copy").addEventListener("click", copy);
+  $("btn-again").addEventListener("click", function () { show("s-start"); $("name").focus(); });
+
+  // Schnee im Hintergrund, aus bei reduzierter Bewegung
+  (function () {
+    var c = $("snow");
+    if (!c.getContext || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var ctx = c.getContext("2d"), w = 0, h = 0, flakes = [], raf = 0;
+    function size() {
+      var d = window.devicePixelRatio || 1;
+      w = window.innerWidth; h = window.innerHeight;
+      c.width = w * d; c.height = h * d;
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+    }
+    function init() {
+      flakes = [];
+      var n = Math.min(70, Math.round(w / 14));
+      for (var i = 0; i < n; i++) {
+        flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.4,
+                      v: 0.25 + Math.random() * 0.7, p: Math.random() * 6.28 });
+      }
+    }
+    function color() {
+      var dark = document.documentElement.getAttribute("data-theme") === "dark" ||
+        (document.documentElement.getAttribute("data-theme") !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      return dark ? "rgba(255,255,255,0.55)" : "rgba(31,90,67,0.22)";
+    }
+    function tick() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = color();
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.v; f.p += 0.01; f.x += Math.sin(f.p) * 0.3;
+        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    size(); init(); tick();
+    window.addEventListener("resize", function () { size(); init(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) cancelAnimationFrame(raf); else tick();
+    });
+  })();
+</script>
+</body>
+</html>
