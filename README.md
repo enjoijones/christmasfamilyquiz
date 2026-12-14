@@ -11,9 +11,10 @@ Ein kleines Weihnachtsquiz für die Familie. Multiple-Choice-Fragen über den Ga
 
    | Punkte | Rang | Wunsch |
    |---|---|---|
-   | ab 85 % | Lieblingsmensch | frei, bis 50 € |
-   | ab 50 % | Solide Verwandtschaft | bis 25 € |
-   | darunter | Entfernte Bekanntschaft | bis 5 €, der Gastgeber entscheidet |
+   | 13–15 | Lieblingsmensch | frei, bis 50 € |
+   | 10–12 | Gute Verwandtschaft | bis 40 € |
+   | 7–9 | Solide Verwandtschaft | bis 25 € |
+   | 0–6 | Entfernte Bekanntschaft | bis 5 €, der Gastgeber entscheidet |
 
 5. Die Seite schickt das Ergebnis (Name, Punkte, Rang) automatisch an den Gastgeber. Danach schreibt die Spielerin oder der Spieler den Wunsch auf und tippt auf **Wunsch abschicken**. Der Gastgeber bekommt jeweils eine E-Mail. Die Familie sieht die Einsendungen anderer nicht.
 
@@ -29,7 +30,7 @@ Ein kleines Weihnachtsquiz für die Familie. Multiple-Choice-Fragen über den Ga
 Alles steht oben im `<script>`-Block von `index.html`:
 
 - `QUIZ` enthält die Fragen. Jede Frage hat den Text `q`, bis zu fünf Antworten in `a`, die Nummer der richtigen Antwort in `right` (0 ist die erste) und zwei Kommentare, `yes` und `no`.
-- `TIERS` enthält die Ränge, die Grenze als Anteil richtiger Antworten (`frac`) und die Wunschgrenzen.
+- `TIERS` enthält die Ränge, die Mindestpunktzahl (`min`) und die Wunschgrenzen. Ändert sich die Zahl der Fragen, müssen die Mindestpunktzahlen von Hand angepasst werden.
 
 ## Veröffentlichen mit GitHub Pages
 

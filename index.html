@@ -310,14 +310,18 @@
       yes: "Richtig. Alles davon, bitte.", no: "Fast. Die richtige Antwort ist: alles davon." }
   ];
 
+  // Ränge: min = Mindestpunktzahl, absteigend sortiert.
   var TIERS = [
-    { frac: 0.85, rule: "Wunsch frei, bis 50 €.", title: "Lieblingsmensch",
+    { min: 13, rule: "Wunsch frei, bis 50 €.", title: "Lieblingsmensch",
       text: "Du kennst mich besser als mein Kalender. Respekt.",
       budget: "Wunsch frei, bis 50 €", cap: "bis 50 €" },
-    { frac: 0.5, rule: "Ein ordentlicher Wunsch, bis 25 €.", title: "Solide Verwandtschaft",
+    { min: 10, rule: "Ein starker Wunsch, bis 40 €.", title: "Gute Verwandtschaft",
+      text: "Das ist richtig stark. Für die ganz große Bühne fehlt nur noch ein bisschen.",
+      budget: "Ein Wunsch, bis 40 €", cap: "bis 40 €" },
+    { min: 7, rule: "Ein ordentlicher Wunsch, bis 25 €.", title: "Solide Verwandtschaft",
       text: "Das reicht für einen ordentlichen Wunsch, aber nicht für die große Bühne.",
       budget: "Ein Wunsch, bis 25 €", cap: "bis 25 €" },
-    { frac: 0, rule: "Du darfst was sagen. Ich entscheide.", title: "Entfernte Bekanntschaft",
+    { min: 0, rule: "Du darfst was sagen. Ich entscheide.", title: "Entfernte Bekanntschaft",
       text: "Wir sollten mehr Zeit miteinander verbringen. Du darfst trotzdem einen Wunsch äußern. Die Entscheidung liegt bei mir.",
       budget: "Gnadenwunsch, ich entscheide, bis 5 €", cap: "bis 5 €, ich entscheide" }
   ];
@@ -338,9 +342,6 @@
       return j;
     });
   }
-
-  // Mindestpunktzahl je Rang aus dem Anteil an allen Fragen berechnen
-  TIERS.forEach(function (t) { t.min = t.frac === 0 ? 0 : Math.ceil(t.frac * QUIZ.length - 1e-9); });
 
   var TIME_LIMIT_MS = 5 * 60 * 1000;
   var timerId = 0;
