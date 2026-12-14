@@ -258,35 +258,41 @@
 </main>
 
 <script>
-  // Beispielfragen. Die markierte Antwort (right) ist hier nur ein Platzhalter und muss
-  // durch die echten Fakten über den Gastgeber ersetzt werden.
+  // Fragen: q = Frage, a = Antworten, right = Nummer der richtigen Antwort (0 = erste),
+  // yes/no = Kommentar bei richtig/falsch.
   var QUIZ = [
-    { q: "Was ist mein Lieblingsplätzchen?",
-      a: ["Vanillekipferl", "Zimtsterne", "Spritzgebäck", "Der Teig, bevor er im Ofen war"], right: 3,
-      yes: "Richtig. Rohe Teigesser erkennen sich.", no: "Falsch. Der Teig war schneller weg als das Blech." },
     { q: "Welches ist mein Lieblingstier?",
-      a: ["Katze", "Hund", "Affe", "Südamerikanischer Schwalbenschwanz", "Krokodil"], right: 2,
-      yes: "Richtig. Der Affe, ganz klar.", no: "Falsch. Es ist der Affe, und der Schwalbenschwanz ist trotzdem knapp dahinter." },
-    { q: "Wie oft habe ich dieses Jahr gesagt: „Wir schenken uns nichts“?",
-      a: ["Nie", "Einmal", "Mehrmals, und es stimmte nie", "Ich habe es nur gedacht"], right: 2,
-      yes: "Genau. Und trotzdem liegt was unterm Baum.", no: "Leider nein. Diese Aussage ist mein jährlicher Klassiker." },
+      a: ["Katze", "Hund", "Affe", "Südamerikanische Taube", "Krokodil"], right: 2,
+      yes: "Richtig. Der Affe, ganz klar.", no: "Falsch. Es ist der Affe, und die Südamerikanische Taube ist trotzdem knapp dahinter." },
+    { q: "Wie viele Plätzchen sind zu viele?",
+      a: ["Vier", "Acht", "Zwölf", "Die Frage ergibt keinen Sinn"], right: 3,
+      yes: "Genau. Eine Frage ohne Antwort.", no: "Nein. Es gibt kein „zu viele“." },
+    { q: "Welches Auto fahre ich?",
+      a: ["BMW", "Audi", "Mercedes", "VW"], right: 2,
+      yes: "Sehr gut erkannt!", no: "Knapp daneben, aber der nächste wird ein Porsche!" },
+    { q: "Was ist mein Lieblingsgetränk?",
+      a: ["Apfelsaft", "Cola Zero", "Bier", "Fencheltee", "Monster White"], right: 4,
+      yes: "Sehr gute Entscheidung! Ein Monster geht immer!", no: "Würde ich zwar auch trinken aber nicht meine erste Wahl." },
     { q: "Was mache ich am 24. Dezember um 17 Uhr?",
       a: ["Ich gehe in die Kirche", "Ich rühre den Kartoffelsalat um", "Ich repariere die Lichterkette", "Ich schlafe auf dem Sofa"], right: 2,
       yes: "Stimmt. Die eine Lampe geht immer nicht.", no: "Nein. Die Lichterkette hat wieder gewonnen." },
     { q: "Welches Weihnachtslied höre ich schon ab November heimlich?",
       a: ["Last Christmas", "Stille Nacht", "Kling, Glöckchen", "Das Lied aus Kevin allein zu Haus"], right: 0,
       yes: "Ja. Ich gebe es nicht zu, aber es stimmt.", no: "Falsch. Meine Playlist weiß mehr als du." },
+    { q: "Was ist mein Beruf?",
+      a: ["Polizist", "Elektriker", "Maler", "Arbeitslos"], right: 1,
+      yes: "Wenn es blitzt und funkt gefällt es mir am besten!", no: "Oha man... das du das nicht weißt." },
     { q: "Wie lange brauche ich, um ein Geschenk einzupacken?",
       a: ["2 Minuten", "10 Minuten", "Eine Stunde und ein Klebeband-Drama", "Ich nehme eine Tüte"], right: 3,
       yes: "Richtig. Die Tüte ist ein vollwertiges Verpackungskonzept.", no: "Nein. Ich bin Tütenmensch." },
+    { q: "Welches Auto will ich mir irgendwann im Leben einmal kaufen?",
+      a: ["Purschä 9elf", "Porsche 911", "Porsche 119", "Morsche 911"], right: 1,
+      yes: "Ohja! Irgendwann ist es soweit!", no: "Sagmal kannst du nicht richtig lesen!" },
     { q: "Was ist mein größtes Weihnachtstalent?",
-      a: ["Den Baum schmücken", "Plätzchen essen", "Spiele gewinnen", "Beim Abwasch plötzlich verschwinden"], right: 3,
-      yes: "Stimmt. Ich war gerade noch da.", no: "Falsch. Beim Abwasch bin ich unsichtbar." },
-    { q: "Wie viele Lebkuchen sind zu viele?",
-      a: ["Vier", "Acht", "Zwölf", "Die Frage ergibt keinen Sinn"], right: 3,
-      yes: "Genau. Eine Frage ohne Antwort.", no: "Nein. Es gibt kein „zu viele“." },
+      a: ["Den Baum schmücken", "Plätzchen essen", "Spiele gewinnen", "Beim Aufräumen plötzlich verschwinden"], right: 3,
+      yes: "Stimmt. Ich war gerade noch da.", no: "Falsch. Beim Aufräumen bin ich unsichtbar." },
     { q: "Was wünsche ich mir selbst am meisten zu Weihnachten?",
-      a: ["Ein neues Buch", "Ausschlafen", "Dass niemand die Spielregeln diskutiert", "Alles davon"], right: 3,
+      a: ["Ein paar neue Socken", "Ausschlafen", "Dass niemand die Spielregeln diskutiert", "Alles davon"], right: 3,
       yes: "Richtig. Alles davon, bitte.", no: "Fast. Die richtige Antwort ist: alles davon." }
   ];
 
@@ -360,7 +366,7 @@
     state.locked = false;
     $("question").textContent = q.q;
     $("count").textContent = "Frage " + (state.i + 1) + " von " + QUIZ.length;
-    $("live-score").textContent = state.score + " Punkte";
+    $("live-score").textContent = state.score + (state.score === 1 ? " Punkt" : " Punkte");
     $("feedback").textContent = "";
     $("feedback").className = "";
     $("btn-next").hidden = true;
@@ -407,7 +413,7 @@
     var fb = $("feedback");
     fb.textContent = ok ? q.yes : q.no;
     fb.className = "feedback " + (ok ? "ok" : "no");
-    $("live-score").textContent = state.score + " Punkte";
+    $("live-score").textContent = state.score + (state.score === 1 ? " Punkt" : " Punkte");
     var next = $("btn-next");
     next.textContent = state.i === QUIZ.length - 1 ? "Ergebnis ansehen" : "Nächste Frage";
     next.hidden = false;
