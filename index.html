@@ -147,6 +147,8 @@
   .progress span { height: 6px; border-radius: 3px; background: var(--line); }
   .progress span.done { background: var(--spruce); }
   .progress span.now { background: var(--berry); }
+  .timer { font-weight: 700; color: var(--spruce); }
+  .timer.low { color: var(--berry); }
   .count { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; justify-content: space-between; }
 
   .options { display: grid; gap: 10px; }
@@ -214,7 +216,7 @@
   <section id="s-start" class="screen stack">
     <p class="kicker">Onkel Butzi Weihnachtsquiz</p>
     <h1>Wie gut kennst du mich?</h1>
-    <p class="lead"><span id="intro-count"></span> Fragen über mich, nur eine Antwort pro Frage stimmt. Je mehr Punkte du sammelst, desto größer darf dein Geschenkwunsch ausfallen.</p>
+    <p class="lead"><span id="intro-count"></span> Fragen über mich, nur eine Antwort pro Frage stimmt. Du hast 5 Minuten Zeit, danach ist das Quiz automatisch vorbei. Je mehr Punkte du sammelst, desto größer darf dein Geschenkwunsch ausfallen.</p>
     <ul class="rules" id="rules"></ul>
     <div class="field">
       <label for="name">Wer spielt?</label>
@@ -227,7 +229,7 @@
   <section id="s-q" class="screen stack" hidden>
     <div class="stack" style="gap:8px">
       <div class="progress" id="progress" aria-hidden="true"></div>
-      <div class="count"><span id="count"></span><span id="live-score"></span></div>
+      <div class="count"><span id="count"></span><span id="timer" class="timer" role="timer" aria-label="Verbleibende Zeit"></span><span id="live-score"></span></div>
     </div>
     <h2 id="question"></h2>
     <div class="options" id="options"></div>
@@ -340,8 +342,11 @@
   // Mindestpunktzahl je Rang aus dem Anteil an allen Fragen berechnen
   TIERS.forEach(function (t) { t.min = t.frac === 0 ? 0 : Math.ceil(t.frac * QUIZ.length - 1e-9); });
 
+  var TIME_LIMIT_MS = 5 * 60 * 1000;
+  var timerId = 0;
+
   var $ = function (id) { return document.getElementById(id); };
-  var state = { name: "", i: 0, score: 0, locked: false, tier: null };
+  var state = { name: "", i: 0, score: 0, locked: false, tier: null, deadline: 0, timedOut: false };
   var LETTERS = ["A", "B", "C", "D", "E"];
 
   (function () {
@@ -364,6 +369,34 @@
     window.scrollTo(0, 0);
   }
 
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = 0; }
+  }
+
+  function tick() {
+    var left = state.deadline - Date.now();
+    if (left <= 0) {
+      stopTimer();
+      state.timedOut = true;
+      state.locked = true;
+      result();
+      return;
+    }
+    var sec = Math.ceil(left / 1000);
+    var m = Math.floor(sec / 60), r = sec % 60;
+    var t = $("timer");
+    t.textContent = m + ":" + (r < 10 ? "0" : "") + r;
+    t.classList.toggle("low", sec <= 60);
+  }
+
+  function startTimer() {
+    stopTimer();
+    state.timedOut = false;
+    state.deadline = Date.now() + TIME_LIMIT_MS;
+    tick();
+    timerId = setInterval(tick, 250);
+  }
+
   function start() {
     var name = $("name").value.trim();
     if (!name) { $("name-hint").textContent = "Bitte trag deinen Namen ein."; $("name").focus(); return; }
@@ -371,6 +404,7 @@
     state.name = name; state.i = 0; state.score = 0; state.locked = false;
     show("s-q");
     renderQuestion();
+    startTimer();
   }
 
   function renderQuestion() {
@@ -438,13 +472,14 @@
   }
 
   function result() {
+    stopTimer();
     var tier = TIERS.find(function (t) { return state.score >= t.min; });
     state.tier = tier;
     $("r-name").textContent = state.name + ", dein Ergebnis";
     $("r-score").textContent = state.score;
     $("r-total").textContent = " / " + QUIZ.length;
     $("r-title").textContent = tier.title;
-    $("r-text").textContent = tier.text;
+    $("r-text").textContent = (state.timedOut ? "Die 5 Minuten sind um. Offene Fragen zählen als falsch. " : "") + tier.text;
     $("r-budget").textContent = tier.budget;
     $("wish").value = "";
     $("wish").disabled = false;

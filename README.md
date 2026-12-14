@@ -5,8 +5,9 @@ Ein kleines Weihnachtsquiz für die Familie. Multiple-Choice-Fragen über den Ga
 ## So funktioniert es
 
 1. Die Spielerin oder der Spieler trägt den Namen ein und startet das Quiz.
-2. Bei jeder Frage gibt es mehrere Antworten, bis zu fünf. Nach dem Antippen sieht man sofort, ob es richtig war, mit einem Kommentar dazu.
-3. Am Ende zeigt die Seite Punktestand und Rang:
+2. Ab dem Start läuft ein Timer von 5 Minuten (`TIME_LIMIT_MS` im Skript). Ist die Zeit um, endet das Quiz automatisch, offene Fragen zählen als falsch.
+3. Bei jeder Frage gibt es mehrere Antworten, bis zu fünf. Nach dem Antippen sieht man sofort, ob es richtig war, mit einem Kommentar dazu.
+4. Am Ende zeigt die Seite Punktestand und Rang:
 
    | Punkte | Rang | Wunsch |
    |---|---|---|
@@ -14,7 +15,7 @@ Ein kleines Weihnachtsquiz für die Familie. Multiple-Choice-Fragen über den Ga
    | ab 50 % | Solide Verwandtschaft | bis 25 € |
    | darunter | Entfernte Bekanntschaft | bis 5 €, der Gastgeber entscheidet |
 
-4. Die Seite schickt das Ergebnis (Name, Punkte, Rang) automatisch an den Gastgeber. Danach schreibt die Spielerin oder der Spieler den Wunsch auf und tippt auf **Wunsch abschicken**. Der Gastgeber bekommt jeweils eine E-Mail. Die Familie sieht die Einsendungen anderer nicht.
+5. Die Seite schickt das Ergebnis (Name, Punkte, Rang) automatisch an den Gastgeber. Danach schreibt die Spielerin oder der Spieler den Wunsch auf und tippt auf **Wunsch abschicken**. Der Gastgeber bekommt jeweils eine E-Mail. Die Familie sieht die Einsendungen anderer nicht.
 
 ## Technik
 
